@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self Assessment – Produktionsleitung | Edelstahlrohr GmbH</title>
+<style>
+  /* ------------------------------------------------------------------
+     Gestaltung (Farben, Schrift, Abstände)
+     Die Farben können Sie hier zentral ändern.
+     ------------------------------------------------------------------ */
+  :root {
+    --blau-dunkel: #0f2a47;
+    --blau: #1f4e79;
+    --blau-hell: #e6eef6;
+    --grau-hg: #eef1f5;
+    --grau-linie: #cfd6df;
+    --grau-text: #4a5563;
+    --text: #1b2430;
+    --weiss: #ffffff;
+    --orange: #c2410c;
+    --rot: #b91c1c;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--grau-hg);
+  }
+
+  /* Kopfzeile mit Firmenname und Countdown */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--blau-dunkel);
+    color: var(--weiss);
+    box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  }
+  .kopf {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .firma { font-weight: 700; letter-spacing: .02em; font-size: 17px; }
+  .firma small { display: block; font-weight: 400; opacity: .75; font-size: 13px; letter-spacing: 0; }
+  .timer-box { text-align: right; }
+  .timer {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    font-size: 22px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.12);
+    min-width: 92px;
+    text-align: center;
+  }
+  .timer.warnung { background: var(--orange); }
+  .timer.abgelaufen { background: var(--rot); }
+  .timer-hinweis { font-size: 13px; margin-top: 4px; font-weight: 600; }
+
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+  }
+  .karte {
+    background: var(--weiss);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: 0 1px 3px rgba(15,42,71,.12);
+  }
+  h1 { color: var(--blau-dunkel); font-size: 28px; line-height: 1.25; margin: 0 0 16px; }
+  h2 { color: var(--blau-dunkel); font-size: 22px; line-height: 1.3; margin: 0 0 12px; }
+  h3 { color: var(--blau-dunkel); font-size: 19px; margin: 0 0 6px; }
+  p { margin: 0 0 14px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-block;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--blau);
+    color: var(--weiss);
+    font: inherit;
+    font-weight: 700;
+    font-size: 19px;
+    padding: 16px 36px;
+    min-height: 56px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .btn:hover { background: var(--blau-dunkel); }
+  .btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .aktionen { margin-top: 24px; text-align: right; }
+
+  /* Fortschritt */
+  .fortschritt-text { font-size: 15px; color: var(--grau-text); font-weight: 600; margin-bottom: 6px; }
+  .fortschritt {
+    height: 10px;
+    background: var(--grau-linie);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .fortschritt-fuellung {
+    height: 100%;
+    background: var(--blau);
+    width: 0;
+    transition: width .3s ease;
+  }
+
+  /* Antworten */
+  .antworten { list-style: none; margin: 20px 0 0; padding: 0; }
+  .antworten li { margin-bottom: 12px; }
+  .antwort {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: var(--text);
+    background: var(--weiss);
+    border: 2px solid var(--grau-linie);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    min-height: 64px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .antwort:hover:not(:disabled) { border-color: var(--blau); background: var(--blau-hell); }
+  .antwort:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .antwort:disabled { cursor: default; opacity: .55; }
+  .antwort.gewaehlt { opacity: 1; border-color: var(--blau); background: var(--blau-hell); box-shadow: inset 0 0 0 1px var(--blau); }
+  .buchstabe {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--grau-hg);
+    color: var(--blau-dunkel);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .antwort.gewaehlt .buchstabe { background: var(--blau); color: var(--weiss); }
+
+  /* Infobox „So ist es wirklich bei uns" */
+  .infobox {
+    margin-top: 20px;
+    border-left: 6px solid var(--blau);
+    background: var(--blau-hell);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 18px 20px;
+  }
+  .infobox h3 { margin-bottom: 8px; }
+  .infobox p { margin: 0; }
+
+  /* Ergebnis */
+  .dimension { padding: 20px 0; border-top: 1px solid var(--grau-linie); }
+  .dimension:first-of-type { border-top: none; padding-top: 4px; }
+  .dim-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .dim-werte { font-weight: 700; color: var(--blau-dunkel); white-space: nowrap; }
+  .balken {
+    height: 26px;
+    background: var(--grau-hg);
+    border: 1px solid var(--grau-linie);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 10px 0 12px;
+  }
+  .balken-fuellung { height: 100%; background: var(--blau); width: 0; transition: width .8s ease; }
+  .stufe {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 12px;
+    margin-bottom: 8px;
+    background: var(--grau-hg);
+    color: var(--blau-dunkel);
+  }
+  .fazit {
+    background: var(--blau-dunkel);
+    color: var(--weiss);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin: 8px 0 24px;
+  }
+  .fazit h2 { color: var(--weiss); }
+  .fazit .gesamt { font-size: 15px; opacity: .85; margin-bottom: 8px; }
+  .fazit p { margin: 0; font-size: 19px; }
+  .hinweis {
+    margin-top: 24px;
+    padding: 16px 18px;
+    border: 1px dashed var(--grau-text);
+    border-radius: var(--radius);
+    color: var(--grau-text);
+  }
+
+  .versteckt { display: none !important; }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; }
+    main { padding: 16px 12px 40px; }
+    .karte { padding: 20px 16px; }
+    h1 { font-size: 24px; }
+    .kopf { padding: 10px 14px; }
+    .firma small { display: none; }
+    .aktionen .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kopf">
+    <div class="firma" id="firma"></div>
+    <div class="timer-box versteckt" id="timerBox" aria-live="polite">
+      <div class="timer" id="timer">10:00</div>
+      <div class="timer-hinweis versteckt" id="timerHinweis"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Startseite -->
+  <section id="seiteStart" class="karte"></section>
+
+  <!-- 2. Szenarien -->
+  <section id="seiteSzenario" class="karte versteckt">
+    <div class="fortschritt-text" id="fortschrittText"></div>
+    <div class="fortschritt" aria-hidden="true"><div class="fortschritt-fuellung" id="fortschrittFuellung"></div></div>
+    <h2 id="szenarioTitel"></h2>
+    <p id="szenarioText"></p>
+    <ul class="antworten" id="antworten"></ul>
+    <div class="infobox versteckt" id="infobox" aria-live="polite">
+      <h3 id="infoboxTitel"></h3>
+      <p id="infoboxText"></p>
+    </div>
+    <div class="aktionen versteckt" id="weiterBox">
+      <button type="button" class="btn" id="weiterButton"></button>
+    </div>
+  </section>
+
+  <!-- 3. Ergebnis -->
+  <section id="seiteErgebnis" class="karte versteckt"></section>
+</main>
+
+<script>
+/* ==========================================================================
+   INHALTE DES SELF ASSESSMENTS
+   ==========================================================================
+   Hier stehen ALLE Texte, Szenarien, Antworten und Punkte.
+   Sie können alles ändern, ohne den Programmteil weiter unten anzufassen.
+
+   Regeln beim Bearbeiten:
+   - Texte stehen immer zwischen geraden Anführungszeichen: "Text".
+   - Innerhalb eines Textes für Zitate bitte die deutschen Anführungszeichen
+     „so" verwenden (nicht die geraden "). Alternativ: \" schreiben.
+   - Nach jedem Eintrag steht ein Komma – außer nach dem letzten in einer Liste.
+   - Nach dem Speichern die Datei im Browser neu laden und kurz durchklicken.
+   ========================================================================== */
+var INHALT = {
+
+  /* ---------- Allgemeines ---------- */
+  firma: "Edelstahlrohr GmbH",
+  untertitel: "Online Self Assessment",
+
+  /* Bearbeitungszeit in Minuten (Countdown oben rechts) */
+  zeitMinuten: 10,
+  /* Ab dieser Restzeit (Minuten) wird der Countdown orange */
+  warnungAbMinuten: 2,
+
+  /* ---------- Feste Texte der Oberfläche ---------- */
+  texte: {
+    startTitel: "Self Assessment – Produktionsleitung",
+    /* Jeder Eintrag in der Liste wird ein eigener Absatz */
+    startText: [
+      "Dieses Self Assessment zeigt Ihnen, wie der Arbeitsalltag einer Produktionsleitung bei uns wirklich aussieht – und ob die Stelle zu Ihnen passt. Sie erhalten 12 kurze Situationen aus dem Betrieb. Wählen Sie jeweils die Reaktion, die Ihrem Vorgehen am ehesten entspricht. Antworten Sie spontan – es gibt keine Musterlösung, die Sie erraten müssen. Je ehrlicher Sie antworten, desto hilfreicher ist Ihr Ergebnis.",
+      "Dauer: ca. 10 Minuten. Ihre Antworten werden nicht gespeichert oder übermittelt."
+    ],
+    startButton: "Starten",
+    zeitAbgelaufen: "Zeit abgelaufen – bitte zügig abschließen",
+    /* {NR} und {GESAMT} werden automatisch ersetzt */
+    fortschritt: "Situation {NR} von {GESAMT}",
+    infoboxTitel: "So ist es wirklich bei uns",
+    weiterButton: "Weiter",
+    ergebnisTitel: "Ihr Ergebnis",
+    /* {PUNKTE}, {MAX}, {PROZENT} werden automatisch ersetzt */
+    punkteAnzeige: "{PUNKTE} von {MAX} Punkten · {PROZENT} %",
+    gesamtAnzeige: "Gesamt: {PUNKTE} von {MAX} Punkten",
+    fazitTitel: "Gesamtfazit",
+    dimensionenTitel: "Ihre Ergebnisse je Bereich",
+    stufenNamen: { niedrig: "niedrig", mittel: "mittel", hoch: "hoch" },
+    hinweis: "Dieses Ergebnis ist eine Orientierung für Sie selbst und keine Auswahlentscheidung. Ob Sie sich bewerben, entscheiden allein Sie.",
+    neuStartenButton: "Neu starten"
+  },
+
+  /* ---------- Stufen je Dimension ----------
+     0 bis niedrigBis      = niedrig
+     bis mittelBis         = mittel
+     darüber               = hoch                                   */
+  stufen: {
+    niedrigBis: 3,
+    mittelBis: 6
+  },
+
+  /* ---------- Gesamtfazit nach Gesamtpunktzahl ----------
+     "ab" = Mindestpunktzahl. Von oben nach unten wird der erste Eintrag
+     genommen, dessen "ab"-Wert erreicht ist.
+     {BEREICHE} wird durch die Namen aller Dimensionen mit Stufe
+     „niedrig" oder „mittel" ersetzt.                                   */
+  fazit: [
+    { ab: 27, text: "Die Stelle passt gut zu Ihnen. Ihr Vorgehen entspricht in vielen Situationen dem, was diese Position im Alltag verlangt. Wir freuen uns auf Ihre Bewerbung." },
+    { ab: 18, text: "Die Stelle passt in Teilen zu Ihnen. Prüfen Sie vor einer Bewerbung besonders, ob Ihnen folgende Bereiche liegen: {BEREICHE}." },
+    { ab: 0,  text: "Die Stelle passt eher nicht zu Ihren Vorstellungen. Das ist kein Urteil über Ihre Fähigkeiten – vielleicht passt eine andere Position bei uns besser zu Ihnen." }
+  ],
+
+  /* ---------- Die vier Kompetenzdimensionen ----------
+     Das Kürzel (z. B. PK) wird bei den Szenarien unter "dimension" angegeben.
+     Die Reihenfolge hier ist auch die Reihenfolge auf der Ergebnisseite.  */
+  dimensionen: {
+    PK: {
+      name: "Prozesssteuerung & Krise",
+      rueckmeldung: {
+        niedrig: "In Störungssituationen reagieren Sie eher abwartend oder kurzfristig. Als Produktionsleitung müssen Sie oft schnell entscheiden, bevor alle Fakten vorliegen.",
+        mittel:  "Sie behalten in Krisen meist den Überblick. Achten Sie darauf, Alternativen frühzeitig mit den beteiligten Bereichen zu prüfen.",
+        hoch:    "Sie steuern Störungen vorausschauend und binden die richtigen Bereiche ein – eine Kernaufgabe dieser Stelle."
+      }
+    },
+    AQ: {
+      name: "Arbeitssicherheit & Qualität",
+      rueckmeldung: {
+        niedrig: "Unter Termindruck stellen Sie Sicherheit oder Qualität teilweise zurück. In dieser Position tragen Sie dafür die rechtliche und persönliche Verantwortung.",
+        mittel:  "Sicherheit und Qualität sind Ihnen wichtig. Achten Sie darauf, neben der Sofortmaßnahme auch die Ursache zu beheben.",
+        hoch:    "Sie handeln bei Sicherheit und Qualität konsequent und denken an die Ursache – genau das erwarten Kunden und Mitarbeitende von dieser Stelle."
+      }
+    },
+    FK: {
+      name: "Führung & Konfliktlösung",
+      rueckmeldung: {
+        niedrig: "Sie führen eher über Anweisungen oder halten sich aus Konflikten heraus. Wir suchen jemanden, der Mitarbeitende aktiv einbindet.",
+        mittel:  "Sie gehen Konflikte an. Noch wirksamer wird es, wenn Sie Betroffene gezielt an der Lösung beteiligen.",
+        hoch:    "Sie führen partizipativ und lösen Konflikte gemeinsam mit den Beteiligten – das passt sehr gut zu unserer Führungskultur."
+      }
+    },
+    WS: {
+      name: "Wirtschaftlichkeit & Schnittstellen",
+      rueckmeldung: {
+        niedrig: "Sie entscheiden eher aus einer Perspektive heraus. Diese Stelle verlangt, Kosten, Vertrieb, Einkauf und Mitarbeitende zusammenzudenken.",
+        mittel:  "Sie berücksichtigen wirtschaftliche Folgen. Achten Sie darauf, Entscheidungen mit Daten zu begründen und andere Bereiche einzubeziehen.",
+        hoch:    "Sie verbinden Wirtschaftlichkeit mit den Interessen anderer Bereiche und entscheiden datenbasiert – ideal für diese Schnittstellenposition."
+      }
+    }
+  },
+
+  /* ---------- Die Szenarien ----------
+     Werden in dieser Reihenfolge gezeigt. Jedes Szenario hat:
+       titel      – Überschrift
+       dimension  – Kürzel der Dimension (PK, AQ, FK oder WS); wird im Test NICHT angezeigt
+       situation  – Beschreibung der Situation
+       antworten  – genau 4 Antworten mit "text" und "punkte" (0 bis 3);
+                    die Reihenfolge wird im Test automatisch gemischt,
+                    die Punkte werden NICHT angezeigt
+       realitaet  – Text der Infobox „So ist es wirklich bei uns"          */
+  szenarien: [
+
+    /* 1 */ {
+      titel: "Ausfall der Schweißlinie",
+      dimension: "PK",
+      situation: "Freitag, 12 Uhr: Rohrschweißlinie 3 fällt wegen eines defekten Schweißgenerators aus. Ein Großauftrag muss Montag um 6 Uhr verladen werden. Die Instandhaltung schätzt 6 Stunden Reparatur – ob das Ersatzteil heute noch kommt, ist unklar.",
+      antworten: [
+        { text: "Sie planen vorsorglich eine Samstagsschicht und holen dafür noch heute die Zustimmung des Betriebsrats ein.", punkte: 2 },
+        { text: "Sie lassen prüfen, welchen Teil des Auftrags Linie 2 übernehmen kann, und stimmen mit dem Vertrieb eine mögliche Teillieferung ab.", punkte: 3 },
+        { text: "Sie warten die genaue Diagnose der Instandhaltung ab, um auf Basis gesicherter Fakten zu entscheiden.", punkte: 1 },
+        { text: "Sie kündigen dem Kunden vorsorglich zwei Tage Verspätung an, damit er frühzeitig umplanen kann.", punkte: 0 }
+      ],
+      realitaet: "Anlagenausfälle kurz vor Lieferterminen kommen mehrmals im Jahr vor. Wer hier zögert, verliert wertvolle Stunden. Gleichzeitig müssen Sonderschichten mit dem Betriebsrat abgestimmt werden – das gehört zum Alltag dieser Stelle."
+    },
+
+    /* 2 */ {
+      titel: "Überbrückte Sicherheitsvorrichtung",
+      dimension: "AQ",
+      situation: "Beim Hallenrundgang sehen Sie, dass ein erfahrener Anlagenführer den Lichtvorhang an der Rohrsäge überbrückt hat. Er erklärt, die Sensoren lösten ständig grundlos aus und er schaffe sonst seine Stückzahl nicht.",
+      antworten: [
+        { text: "Sie lassen die Säge sofort stoppen, die Sicherung wiederherstellen und führen noch heute ein Gespräch mit ihm und der Sicherheitsfachkraft.", punkte: 3 },
+        { text: "Sie lassen die Sicherung sofort wiederherstellen und beauftragen die Instandhaltung, die Fehlauslösungen des Sensors zu beheben.", punkte: 2 },
+        { text: "Sie lassen den laufenden Schnitt noch beenden, stoppen dann die Säge und sprechen eine deutliche mündliche Verwarnung aus.", punkte: 0 },
+        { text: "Sie lassen die Sicherung wiederherstellen und melden den Vorfall der Personalabteilung, damit einheitliche Konsequenzen folgen.", punkte: 1 }
+      ],
+      realitaet: "Als Produktionsleitung tragen Sie die Verantwortung für die Arbeitssicherheit Ihrer Bereiche – auch persönlich. Manipulierte Schutzeinrichtungen entstehen oft aus Zeitdruck. Sie müssen konsequent handeln und trotzdem die Ursache sehen."
+    },
+
+    /* 3 */ {
+      titel: "Widerstand gegen digitale Datenerfassung",
+      dimension: "FK",
+      situation: "Nach Einführung neuer Terminals zur Betriebsdatenerfassung kritisiert Ihr dienstältester Schichtleiter vor der versammelten Mannschaft, die „Klickerei am Bildschirm“ halte nur von der echten Arbeit ab. Einige Kollegen nicken.",
+      antworten: [
+        { text: "Sie widersprechen ihm sachlich vor dem Team, damit die Einführung nicht an Glaubwürdigkeit verliert.", punkte: 1 },
+        { text: "Sie erlauben seiner Schicht für vier Wochen Papierlisten, bis die Eingabemasken überarbeitet sind.", punkte: 0 },
+        { text: "Sie lassen alle Schichten von der IT nachschulen, damit Bedienprobleme kein Argument mehr sind.", punkte: 2 },
+        { text: "Sie sprechen ihn später unter vier Augen an und bitten ihn, als Praxis-Tester die Eingabemasken mit zu verbessern.", punkte: 3 }
+      ],
+      realitaet: "Wir stellen unsere Fertigung Schritt für Schritt auf digitale Datenerfassung um. Viele Mitarbeitende sind seit Jahrzehnten dabei und skeptisch. Diese Stelle bedeutet: Veränderung vorantreiben und die Erfahrenen dabei mitnehmen."
+    },
+
+    /* 4 */ {
+      titel: "Zusage des Vertriebs",
+      dimension: "WS",
+      situation: "Der Vertriebsleiter hat einem Neukunden ohne Rücksprache Sonderlängen mit 48 Stunden Lieferzeit zugesagt. Dafür müssten Sie zwei laufende Serienaufträge unterbrechen und aufwendig umrüsten.",
+      antworten: [
+        { text: "Sie lehnen ab und bitten den Vertrieb, dem Kunden einen realistischen Termin in sieben Tagen anzubieten.", punkte: 2 },
+        { text: "Sie setzen den Auftrag um, weil ein gewonnener Neukunde langfristig mehr wert ist als die Rüstkosten.", punkte: 1 },
+        { text: "Sie kalkulieren Rüstkosten und Folgen für die Serienaufträge und bieten dem Vertrieb eine Teillieferung in 48 Stunden an.", punkte: 3 },
+        { text: "Sie geben die Entscheidung an die Geschäftsführung, weil Vertrieb und Produktion hier gegensätzliche Ziele verfolgen.", punkte: 0 }
+      ],
+      realitaet: "Zwischen Vertrieb und Produktion gibt es regelmäßig Spannungen um Liefertermine. Von der Produktionsleitung erwarten wir, dass sie Lösungen anbietet und langfristig feste Abstimmungsprozesse mit dem Vertrieb vereinbart."
+    },
+
+    /* 5 */ {
+      titel: "Grenzwertige Wandstärken",
+      dimension: "AQ",
+      situation: "Die Qualitätssicherung meldet, dass eine Charge Edelstahlrohre knapp außerhalb der internen Werkstoleranz liegt, aber noch innerhalb der Norm. Der Kunde wartet dringend auf die Lieferung.",
+      antworten: [
+        { text: "Sie geben die Rohre frei, da die Norm eingehalten ist, und dokumentieren die Abweichung intern.", punkte: 1 },
+        { text: "Sie sperren die Charge, bis die Ursache geklärt ist – auch wenn der Liefertermin dadurch platzt.", punkte: 2 },
+        { text: "Sie fragen den Kunden, ob er die Rohre mit dokumentierter Abweichung akzeptiert, und lassen parallel die Linie prüfen.", punkte: 3 },
+        { text: "Sie liefern pünktlich und lassen die Linie nach Abschluss des Auftrags gründlich überprüfen.", punkte: 0 }
+      ],
+      realitaet: "Qualität gegen Liefertermin ist eine der häufigsten Entscheidungen dieser Stelle. Unsere Rohre werden in sensiblen Anlagen verbaut. Transparenz gegenüber dem Kunden und die Suche nach der Ursache haben bei uns Vorrang."
+    },
+
+    /* 6 */ {
+      titel: "Dauerkonflikt zwischen Früh- und Spätschicht",
+      dimension: "FK",
+      situation: "Seit Wochen eskaliert der Streit bei der Schichtübergabe: Die Frühschicht wirft der Spätschicht vor, Anlagen verschmutzt und ohne vorbereitetes Material zu hinterlassen. Die Spätschicht fühlt sich zu Unrecht beschuldigt.",
+      antworten: [
+        { text: "Sie entwickeln mit beiden Schichtleitern eine verbindliche Übergabe-Checkliste und prüfen die Übergaben stichprobenartig.", punkte: 3 },
+        { text: "Sie holen beide Schichten an einen Tisch und lassen jede Seite ihre Sicht schildern, um Verständnis zu schaffen.", punkte: 2 },
+        { text: "Sie beauftragen die Schichtleiter, Ihnen bis Monatsende eine gemeinsame Lösung vorzulegen.", punkte: 1 },
+        { text: "Sie stellen die Schichten ab nächstem Monat neu zusammen, damit die festgefahrenen Gruppen aufbrechen.", punkte: 0 }
+      ],
+      realitaet: "Wir arbeiten im Dreischichtbetrieb. Konflikte bei der Schichtübergabe sind ein Dauerthema und landen früher oder später bei Ihnen. Gefragt sind klare Strukturen und die Bereitschaft, selbst vor Ort zu sein."
+    },
+
+    /* 7 */ {
+      titel: "Materialengpass",
+      dimension: "PK",
+      situation: "Ihr Hauptlieferant für Edelstahl-Coils meldet morgens einen Lkw-Ausfall. Der Bestand reicht noch für 14 Stunden; zwei Hauptlinien drohen stillzustehen. Ersatz ist frühestens übermorgen zugesagt.",
+      antworten: [
+        { text: "Sie reduzieren die Geschwindigkeit aller Linien, damit das vorhandene Material länger reicht.", punkte: 1 },
+        { text: "Sie klären mit dem Einkauf Ersatzlieferanten und ziehen Aufträge vor, für die anderes Material vorrätig ist.", punkte: 3 },
+        { text: "Sie fahren normal weiter, da der Einkauf für Lieferprobleme zuständig ist und Ersatz organisiert.", punkte: 0 },
+        { text: "Sie ziehen die geplante Wartung der betroffenen Linien vor, um den drohenden Stillstand sinnvoll zu nutzen.", punkte: 2 }
+      ],
+      realitaet: "Lieferengpässe bei Edelstahl kommen in den letzten Jahren häufiger vor. Die Produktionsleitung muss schnell mit Einkauf und Planung umsteuern – auf den Einkauf allein zu warten, reicht nicht."
+    },
+
+    /* 8 */ {
+      titel: "Steigender Ausschuss nach Lieferantenwechsel",
+      dimension: "WS",
+      situation: "Seit dem Wechsel zu einem günstigeren Coil-Lieferanten liegt der Ausschuss beim Anfahren seit drei Monaten 4 % über Budget. Ihr Team ist überzeugt, dass das neue Material schuld ist.",
+      antworten: [
+        { text: "Sie wechseln zurück zum alten Lieferanten, weil der Ausschuss die Einsparung offensichtlich auffrisst.", punkte: 1 },
+        { text: "Sie machen das Ausschussziel zum Prämienkriterium der Schichtleiter, damit beim Anfahren genauer gearbeitet wird.", punkte: 0 },
+        { text: "Sie werten mit QS und Einkauf den Ausschuss je Coil-Charge und Einstellparameter aus, bevor Sie entscheiden.", punkte: 3 },
+        { text: "Sie lassen die Anlagenführer im Einrichten nachschulen, da Anfahrausschuss meist ein Rüstthema ist.", punkte: 2 }
+      ],
+      realitaet: "Wir wollen Entscheidungen zunehmend datenbasiert treffen. Von der Produktionsleitung erwarten wir, Vermutungen mit Kennzahlen zu prüfen, bevor Geld oder Lieferantenbeziehungen aufs Spiel gesetzt werden."
+    },
+
+    /* 9 */ {
+      titel: "Überlasteter Schlüsselmitarbeiter",
+      dimension: "FK",
+      situation: "Ihr erfahrenster Einrichter macht seit Wochen viele Überstunden, wirkt gereizt und macht erste Flüchtigkeitsfehler. Das Team verlässt sich bei Störungen fast nur noch auf ihn. Er selbst sagt, alles sei in Ordnung.",
+      antworten: [
+        { text: "Sie sprechen mit ihm, begrenzen seine Überstunden und bauen gezielt einen Stellvertreter für ihn auf.", punkte: 3 },
+        { text: "Sie würdigen seinen Einsatz vor dem Team und beantragen eine Sonderprämie für ihn.", punkte: 1 },
+        { text: "Sie ordnen für ihn ab sofort pünktlichen Feierabend an, damit er sich erholen kann.", punkte: 2 },
+        { text: "Sie respektieren seine Aussage und greifen erst ein, wenn er selbst um Unterstützung bittet.", punkte: 0 }
+      ],
+      realitaet: "In unseren Teams hängt viel Wissen an wenigen erfahrenen Köpfen. Wenn einer ausfällt, steht schnell eine Linie. Als Produktionsleitung achten Sie auf die Belastung Ihrer Leute und bauen Wissen gezielt breiter auf."
+    },
+
+    /* 10 */ {
+      titel: "Wartung gegen Monatsziel",
+      dimension: "PK",
+      situation: "Am 28. des Monats fehlen noch 8 % zum Produktionsziel. Für morgen ist die halbtägige vorbeugende Wartung Ihres Glühofens geplant – der Anlage, durch die fast alle Rohre laufen.",
+      antworten: [
+        { text: "Sie verschieben die Wartung in den nächsten Monat, um das Produktionsziel noch zu erreichen.", punkte: 1 },
+        { text: "Sie halten den Termin ein, weil verschobene Wartungen erfahrungsgemäß teurer werden.", punkte: 2 },
+        { text: "Sie lassen nur die wichtigsten Wartungspunkte erledigen, damit der Ofen schneller wieder läuft.", punkte: 0 },
+        { text: "Sie klären mit der Instandhaltung das Ausfallrisiko und verschieben nur, wenn es technisch unkritisch ist.", punkte: 3 }
+      ],
+      realitaet: "Monatsziele und Wartungspläne geraten regelmäßig in Konflikt. Ein ungeplanter Ausfall des Glühofens würde die gesamte Fertigung tagelang lahmlegen. Hier sind abgewogene Entscheidungen gefragt, keine Faustregeln."
+    },
+
+    /* 11 */ {
+      titel: "Begrenztes Investitionsbudget",
+      dimension: "WS",
+      situation: "Das Quartalsbudget von 80.000 € reicht nur für ein Projekt: eine automatische Rohrverpackung (spart Personal, Amortisation 14 Monate) oder ergonomische Hebehilfen im Lager (senkt den hohen Krankenstand, kein direkter Mehroutput).",
+      antworten: [
+        { text: "Sie wählen die Verpackungsanlage, weil sich die Investition in 14 Monaten nachweislich bezahlt macht.", punkte: 1 },
+        { text: "Sie wählen die Hebehilfen, weil der hohe Krankenstand dauerhaft Personal und Geld kostet.", punkte: 2 },
+        { text: "Sie vergleichen beide inklusive der Kosten der Krankheitsausfälle und legen der Geschäftsführung eine Entscheidungsvorlage vor.", punkte: 3 },
+        { text: "Sie lassen die Schichtleiter abstimmen und übernehmen deren Mehrheitsentscheidung ohne eigene Bewertung.", punkte: 0 }
+      ],
+      realitaet: "Das Budget ist knapp, die Wünsche sind groß. Als Produktionsleitung bereiten Sie Investitionsentscheidungen vor und müssen dabei Wirtschaftlichkeit und Gesundheit der Mitarbeitenden gegeneinander abwägen – mit Zahlen, nicht nach Gefühl."
+    },
+
+    /* 12 */ {
+      titel: "Wiederholte Kundenreklamation",
+      dimension: "AQ",
+      situation: "Ein Großhändler reklamiert zum zweiten Mal in einem Monat falsch eingesetzte Dichtringe in gelieferten Pressfittings und droht mit einem Lieferantenwechsel.",
+      antworten: [
+        { text: "Sie liefern kostenlos Ersatz und weisen die Montage an, künftig sorgfältiger zu arbeiten.", punkte: 1 },
+        { text: "Sie liefern Ersatz, lassen die Ursache im Montageprozess analysieren und informieren den Kunden über Ihre Maßnahmen.", punkte: 3 },
+        { text: "Sie bitten den Großhändler, zunächst Transportschäden auszuschließen, bevor Sie Ersatz liefern.", punkte: 0 },
+        { text: "Sie führen sofort eine 100-%-Kontrolle aller Fittings ein, bis keine Reklamationen mehr eingehen.", punkte: 2 }
+      ],
+      realitaet: "Unsere Großkunden haben Alternativen. Reklamationen landen direkt bei der Produktionsleitung, und der Kunde erwartet schnelle, nachvollziehbare Maßnahmen – nicht nur Ersatzware."
+    }
+
+  ]
+};
+/* ========================== ENDE DER INHALTE ==========================
+   Ab hier beginnt der Programmteil. Für inhaltliche Änderungen ist hier
+   nichts anzupassen.
+   ====================================================================== */
+
+
+(function () {
+  "use strict";
+
+  /* ---------- Hilfsfunktionen ---------- */
+  function $(id) { return document.getElementById(id); }
+  function zeige(el) { el.classList.remove("versteckt"); }
+  function verstecke(el) { el.classList.add("versteckt"); }
+  function ersetze(text, werte) {
+    return text.replace(/\{(\w+)\}/g, function (ganz, name) {
+      return Object.prototype.hasOwnProperty.call(werte, name) ? String(werte[name]) : ganz;
+    });
+  }
+  function element(tag, klasse, text) {
+    var el = document.createElement(tag);
+    if (klasse) el.className = klasse;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  /* Fisher-Yates-Mischung (liefert eine neue, gemischte Kopie) */
+  function mischen(liste) {
+    var kopie = liste.slice();
+    for (var i = kopie.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = kopie[i]; kopie[i] = kopie[j]; kopie[j] = tmp;
+    }
+    return kopie;
+  }
+
+  /* ---------- Auswertungslogik ---------- */
+  function stufe(punkte) {
+    if (punkte <= INHALT.stufen.niedrigBis) return "niedrig";
+    if (punkte <= INHALT.stufen.mittelBis) return "mittel";
+    return "hoch";
+  }
+
+  /* Maximal erreichbare Punkte je Dimension (aus den Inhalten berechnet) */
+  function maxPunkteJeDimension() {
+    var max = {};
+    Object.keys(INHALT.dimensionen).forEach(function (k) { max[k] = 0; });
+    INHALT.szenarien.forEach(function (s) {
+      var besteAntwort = Math.max.apply(null, s.antworten.map(function (a) { return a.punkte; }));
+      max[s.dimension] += besteAntwort;
+    });
+    return max;
+  }
+
+  /* Summiert die erreichten Punkte je Dimension.
+     antworten = Liste der gewählten Antwort-Objekte (Index = Szenario-Nummer) */
+  function berechne(antworten) {
+    var punkte = {};
+    Object.keys(INHALT.dimensionen).forEach(function (k) { punkte[k] = 0; });
+    INHALT.szenarien.forEach(function (s, i) {
+      if (antworten[i]) punkte[s.dimension] += antworten[i].punkte;
+    });
+    var gesamt = 0;
+    Object.keys(punkte).forEach(function (k) { gesamt += punkte[k]; });
+    return { jeDimension: punkte, gesamt: gesamt };
+  }
+
+  function verbindeNamen(namen) {
+    if (namen.length <= 1) return namen.join("");
+    return namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1];
+  }
+
+  function fazitText(gesamt, jeDimension) {
+    var schwache = Object.keys(INHALT.dimensionen)
+      .filter(function (k) { return stufe(jeDimension[k]) !== "hoch"; })
+      .map(function (k) { return INHALT.dimensionen[k].name; });
+    for (var i = 0; i < INHALT.fazit.length; i++) {
+      if (gesamt >= INHALT.fazit[i].ab) {
+        return ersetze(INHALT.fazit[i].text, { BEREICHE: verbindeNamen(schwache) });
+      }
+    }
+    return "";
+  }
+
+  /* ---------- Zustand ---------- */
+  var zustand = {
+    nr: 0,              // aktuelles Szenario (0-basiert)
+    gewaehlt: [],       // gewählte Antwort-Objekte je Szenario
+    endeZeit: 0,
+    timerId: null
+  };
+
+  /* ---------- Countdown ---------- */
+  function formatZeit(sek) {
+    var m = Math.floor(sek / 60), s = sek % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function timerTick() {
+    var rest = Math.max(0, Math.ceil((zustand.endeZeit - Date.now()) / 1000));
+    var t = $("timer");
+    t.textContent = formatZeit(rest);
+    t.classList.toggle("warnung", rest > 0 && rest <= INHALT.warnungAbMinuten * 60);
+    t.classList.toggle("abgelaufen", rest === 0);
+    if (rest === 0) {
+      $("timerHinweis").textContent = INHALT.texte.zeitAbgelaufen;
+      zeige($("timerHinweis"));
+      clearInterval(zustand.timerId);   // Test läuft weiter, nur der Countdown stoppt bei 0:00
+      zustand.timerId = null;
+    }
+  }
+  function timerStart() {
+    timerStopp();
+    zustand.endeZeit = Date.now() + INHALT.zeitMinuten * 60 * 1000;
+    $("timer").className = "timer";
+    verstecke($("timerHinweis"));
+    zeige($("timerBox"));
+    timerTick();
+    zustand.timerId = setInterval(timerTick, 250);
+  }
+  function timerStopp() {
+    if (zustand.timerId) clearInterval(zustand.timerId);
+    zustand.timerId = null;
+  }
+
+  /* ---------- Seiten ---------- */
+  function zeigeSeite(id) {
+    ["seiteStart", "seiteSzenario", "seiteErgebnis"].forEach(function (s) {
+      if (s === id) zeige($(s)); else verstecke($(s));
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function baueStartseite() {
+    var seite = $("seiteStart");
+    seite.innerHTML = "";
+    seite.appendChild(element("h1", "", INHALT.texte.startTitel));
+    INHALT.texte.startText.forEach(function (absatz) {
+      seite.appendChild(element("p", "", absatz));
+    });
+    var box = element("div", "aktionen");
+    var btn = element("button", "btn", INHALT.texte.startButton);
+    btn.type = "button";
+    btn.addEventListener("click", starte);
+    box.appendChild(btn);
+    seite.appendChild(box);
+  }
+
+  function starte() {
+    zustand.nr = 0;
+    zustand.gewaehlt = [];
+    timerStart();
+    zeigeSeite("seiteSzenario");
+    zeigeSzenario();
+  }
+
+  function zeigeSzenario() {
+    var gesamt = INHALT.szenarien.length;
+    var s = INHALT.szenarien[zustand.nr];
+
+    $("fortschrittText").textContent = ersetze(INHALT.texte.fortschritt, { NR: zustand.nr + 1, GESAMT: gesamt });
+    $("fortschrittFuellung").style.width = ((zustand.nr + 1) / gesamt * 100) + "%";
+    $("szenarioTitel").textContent = s.titel;
+    $("szenarioText").textContent = s.situation;
+
+    var liste = $("antworten");
+    liste.innerHTML = "";
+    var buchstaben = ["A", "B", "C", "D", "E", "F"];
+    mischen(s.antworten).forEach(function (antwort, i) {
+      var li = document.createElement("li");
+      var btn = element("button", "antwort");
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", "false");
+      btn.appendChild(element("span", "buchstabe", buchstaben[i] || ""));
+      btn.appendChild(element("span", "", antwort.text));
+      btn.addEventListener("click", function () { waehle(antwort, btn); });
+      li.appendChild(btn);
+      liste.appendChild(li);
+    });
+
+    verstecke($("infobox"));
+    verstecke($("weiterBox"));
+    window.scrollTo(0, 0);
+  }
+
+  function waehle(antwort, btn) {
+    if (zustand.gewaehlt[zustand.nr]) return;    // nur eine Auswahl pro Szenario
+    zustand.gewaehlt[zustand.nr] = antwort;
+
+    var alle = $("antworten").querySelectorAll(".antwort");
+    for (var i = 0; i < alle.length; i++) alle[i].disabled = true;
+    btn.classList.add("gewaehlt");
+    btn.setAttribute("aria-pressed", "true");
+
+    $("infoboxTitel").textContent = INHALT.texte.infoboxTitel;
+    $("infoboxText").textContent = INHALT.szenarien[zustand.nr].realitaet;
+    zeige($("infobox"));
+    $("weiterButton").textContent = INHALT.texte.weiterButton;
+    zeige($("weiterBox"));
+    if ($("weiterBox").scrollIntoView) {
+      $("weiterBox").scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }
+
+  function weiter() {
+    if (!zustand.gewaehlt[zustand.nr]) return;
+    zustand.nr++;
+    if (zustand.nr < INHALT.szenarien.length) zeigeSzenario();
+    else zeigeErgebnis();
+  }
+
+  function zeigeErgebnis() {
+    timerStopp();
+    verstecke($("timerBox"));
+
+    var erg = berechne(zustand.gewaehlt);
+    var max = maxPunkteJeDimension();
+    var maxGesamt = 0;
+    Object.keys(max).forEach(function (k) { maxGesamt += max[k]; });
+
+    var seite = $("seiteErgebnis");
+    seite.innerHTML = "";
+    seite.appendChild(element("h1", "", INHALT.texte.ergebnisTitel));
+
+    var fazit = element("div", "fazit");
+    fazit.appendChild(element("h2", "", INHALT.texte.fazitTitel));
+    fazit.appendChild(element("div", "gesamt", ersetze(INHALT.texte.gesamtAnzeige, { PUNKTE: erg.gesamt, MAX: maxGesamt })));
+    fazit.appendChild(element("p", "", fazitText(erg.gesamt, erg.jeDimension)));
+    seite.appendChild(fazit);
+
+    seite.appendChild(element("h2", "", INHALT.texte.dimensionenTitel));
+    var fuellungen = [];
+    Object.keys(INHALT.dimensionen).forEach(function (k) {
+      var dim = INHALT.dimensionen[k];
+      var p = erg.jeDimension[k];
+      var prozent = max[k] > 0 ? Math.round(p / max[k] * 100) : 0;
+      var st = stufe(p);
+
+      var block = element("div", "dimension");
+      var kopf = element("div", "dim-kopf");
+      kopf.appendChild(element("h3", "", dim.name));
+      kopf.appendChild(element("span", "dim-werte", ersetze(INHALT.texte.punkteAnzeige, { PUNKTE: p, MAX: max[k], PROZENT: prozent })));
+      block.appendChild(kopf);
+
+      var balken = element("div", "balken");
+      balken.setAttribute("role", "img");
+      balken.setAttribute("aria-label", dim.name + ": " + prozent + " %");
+      var fuellung = element("div", "balken-fuellung");
+      balken.appendChild(fuellung);
+      block.appendChild(balken);
+      fuellungen.push({ el: fuellung, breite: prozent });
+
+      block.appendChild(element("span", "stufe", INHALT.texte.stufenNamen[st]));
+      block.appendChild(element("p", "", dim.rueckmeldung[st]));
+      seite.appendChild(block);
+    });
+
+    seite.appendChild(element("div", "hinweis", INHALT.texte.hinweis));
+
+    var box = element("div", "aktionen");
+    var btn = element("button", "btn", INHALT.texte.neuStartenButton);
+    btn.type = "button";
+    btn.addEventListener("click", function () { baueStartseite(); zeigeSeite("seiteStart"); });
+    box.appendChild(btn);
+    seite.appendChild(box);
+
+    zeigeSeite("seiteErgebnis");
+    /* Balken nach dem Einblenden animiert auffüllen */
+    setTimeout(function () {
+      fuellungen.forEach(function (f) { f.el.style.width = f.breite + "%"; });
+    }, 50);
+  }
+
+  /* ---------- Start ---------- */
+  var firma = $("firma");
+  firma.textContent = INHALT.firma;
+  firma.appendChild(element("small", "", INHALT.untertitel));
+  $("weiterButton").addEventListener("click", weiter);
+  baueStartseite();
+  zeigeSeite("seiteStart");
+
+  /* Für Tests in der Browser-Konsole zugänglich (ändert nichts am Ablauf) */
+  window.SelfAssessment = {
+    INHALT: INHALT, stufe: stufe, fazitText: fazitText, berechne: berechne,
+    maxPunkteJeDimension: maxPunkteJeDimension, mischen: mischen
+  };
+})();
+</script>
+</body>
+</html>
